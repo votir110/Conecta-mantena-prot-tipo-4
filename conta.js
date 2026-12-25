@@ -40,6 +40,7 @@ ${A.stores.map(s => `<div class="box"><b>${esc(s.name)}</b> <small>${s.active ? 
 <a class="btn ghost wide" href="#gerir-${s.id}">Gerenciar produtos</a><h3>Lojistas</h3>${A.members.filter(m => m.store_id === s.id).map(m => `<div class="row"><small>${esc(m.email)}</small>${btn('unlink', 'Desvincular', s.id + ':' + m.user_id, 'ghost')}</div>`).join('') || '<small>Nenhum.</small>'}
 ${field('e-' + s.id, 'Vincular pelo e-mail da conta', 'email')}${btn('link', 'Vincular', s.id)}
 <h3>Códigos</h3>${s.active ? btn('invite', 'Gerar código', s.id) : ''}${A.invites.filter(i => i.store_id === s.id).map(i => `<div class="row"><small>${state(i)}, até ${new Date(i.expires_at).toLocaleDateString('pt-BR')}</small>${state(i) === 'Ativo' ? btn('revoke', 'Revogar', i.id, 'ghost') : ''}</div>`).join('')}</div>`).join('')}` : ''}
+${pushBox()}
 ${btn('out', 'Sair', '', 'ghost wide')}`;
 }
 async function act(k, v) {
@@ -54,7 +55,7 @@ async function act(k, v) {
     if (r.error) return say(A.signup ? 'Não foi possível criar a conta. ' + r.error.message : 'E-mail ou senha incorretos, ou e-mail não confirmado.');
     if (!r.data.session) say('Confira seu e-mail para confirmar a conta.');
   }
-  if (k === 'out') { A.msg = ''; await sb.auth.signOut(); }
+  if (k === 'out') { A.msg = ''; await pushOff().catch(() => {}); await sb.auth.signOut(); }
   if (k === 'redeem') {
     const r = await sb.rpc('redeem_invite', { p_code: val('ccode') });
     if (!r.error && r.data !== 'ok') return say(r.data === 'aguarde' ? 'Muitas tentativas. Aguarde 15 minutos.' : 'Código inválido, vencido, usado ou revogado.');

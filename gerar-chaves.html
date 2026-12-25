@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Chaves VAPID</title>
+<body style="font:18px system-ui;padding:16px;word-break:break-all"><h2>Chaves de notificação</h2><p>Geradas só neste aparelho. Copie as duas agora.</p><pre id="o" style="white-space:pre-wrap"></pre>
+<script>
+(async()=>{const k=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign']);
+const b=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
+const pub=b(await crypto.subtle.exportKey('raw',k.publicKey)),priv=(await crypto.subtle.exportKey('jwk',k.privateKey)).d;
+o.textContent='VAPID_PUBLIC_KEY\n'+pub+'\n\nVAPID_PRIVATE_KEY (secreta)\n'+priv})();
+</script>
