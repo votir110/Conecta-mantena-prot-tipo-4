@@ -1,0 +1,15 @@
+// DEMONSTRAÇÃO: sem login. Não publique com dados reais antes de ativar Auth + RLS.
+function admin() {
+  const s = getStore(ui.admin), t = ui.tab;
+  const orders = db.orders.filter(o => o.store_id === s.id), prods = db.products.filter(p => p.store_id === s.id);
+  const inp = (id, label, v, type = 'text') => `<label>${label}<input id="${id}" type="${type}" value="${esc(v)}"></label>`;
+  let body;
+  if (t === 'pedidos') body = orders.map(o => `<div class="box"><div class="row"><b>${esc(o.customer)}</b>${money(o.total)}</div><small>${esc(o.phone)}, ${o.mode} ${esc(o.address)}<br>${new Date(o.created_at).toLocaleString('pt-BR')}</small><br>${o.items.map(i => `${i.qty}x ${esc(i.name)}`).join('<br>')}${o.notes ? `<br><i>${esc(o.notes)}</i>` : ''}<label>Status<select data-status="${o.id}">${STATUS.map(x => `<option ${x === o.status ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div>`).join('') || '<div class="empty">Nenhum pedido ainda. Faça um pedido de teste nesta loja.</div>';
+  else if (t === 'produtos') body = `<div class="box">${inp('np', 'Novo produto', '')}${inp('npc', 'Categoria do produto', '')}${inp('npd', 'Descrição', '')}${inp('npr', 'Preço (R$), ou deixe em branco', '', 'text')}<p><button data-a="newp">Cadastrar produto</button></p></div>` +
+    prods.map(p => `<div class="box row"><b>${esc(p.name)}</b><label>Preço (R$)<input inputmode="decimal" data-price="${p.id}" value="${p.price == null ? '' : (p.price / 100).toFixed(2).replace('.', ',')}" placeholder="A confirmar"></label><button class="ghost" data-a="toggle" data-v="${p.id}">${p.active ? 'Desativar' : 'Ativar'}</button></div>`).join('');
+  else body = `<div class="box">${inp('name', 'Nome', s.name)}${inp('description', 'Descrição', s.description)}${inp('address', 'Endereço', s.address)}<label>Bairro<select id="hood">${['', ...HOODS].map(h => `<option value="${h}" ${h === s.hood ? 'selected' : ''}>${h || 'A confirmar'}</option>`).join('')}</select></label>${inp('phone', 'Telefone', s.phone, 'tel')}${inp('whatsapp', 'WhatsApp (55 + DDD + número)', s.whatsapp, 'tel')}${inp('open', 'Abre', s.open, 'time')}${inp('close', 'Fecha', s.close, 'time')}${inp('fee', 'Taxa de entrega (R$)', (s.fee / 100).toFixed(2).replace('.', ','))}
+<label><input type="checkbox" id="delivery" ${s.delivery ? 'checked' : ''}>Faz entrega</label><label><input type="checkbox" id="pickup" ${s.pickup ? 'checked' : ''}>Permite retirada</label><p><button data-a="saveshop">Salvar loja</button></p></div>`;
+  return `<h1>Painel do comerciante</h1><div class="demo">Demonstração sem login. As alterações ficam só neste aparelho.</div><label>Loja<select id="adm">${db.stores.map(x => `<option value="${x.id}" ${x === s ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
+<div class="chips">${['pedidos', 'produtos', 'loja'].map(x => `<button class="ghost ${x === t ? 'on' : ''}" data-a="tab" data-v="${x}">${x[0].toUpperCase() + x.slice(1)}</button>`).join('')}</div>${body}`;
+}
+const cents = v => { v = String(v).trim().replace(',', '.'); return /^\d+(\.\d{1,2})?$/.test(v) ? Math.round(v * 100) : null; };
