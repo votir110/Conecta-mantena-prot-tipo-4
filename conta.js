@@ -31,7 +31,7 @@ function conta() {
   const msg = `<p class="err" id="cmsg" role="alert">${esc(A.msg)}</p>`;
   if (!A.user) return `<h1>${A.signup ? 'Criar conta' : 'Entrar'}</h1>${A.signup ? field('cname', 'Seu nome', 'text', '', 'maxlength="80"') : ''}${field('cmail', 'E-mail', 'email')}${field('cpass', 'Senha (mínimo 8 caracteres)', 'password')}${msg}${btn('auth', A.signup ? 'Criar conta' : 'Entrar')}${btn('mode', A.signup ? 'Já tenho conta' : 'Criar uma conta', '', 'ghost wide')}`;
   return `<h1>Olá, ${esc(A.name || 'cliente')}</h1><p>${esc(A.user.email)}</p><a class="btn wide" href="#inicio">Comprar nas lojas</a>${msg}
-<h2>Meus pedidos e notificações</h2><div class="box mute">Em breve.</div>
+<a class="btn wide" href="#meus">Meus pedidos</a>${A.mine.length || A.admin ? '<a class="btn wide" href="#recebidos">Pedidos recebidos</a>' : ''}
 ${A.mine.length || A.admin ? '<a class="btn wide" href="#promos">Promoções e campanhas</a>' : ''}<h2>Minhas lojas</h2>${A.mine.map(s => `<div class="box"><b>${esc(s.name)}</b><br><small>${esc(s.hood)}${s.active === false ? ', desativada' : ''}</small>${field('d-' + s.id, 'Descrição da loja', 'text', s.description, 'maxlength="300"')}${btn('desc', 'Salvar', s.id)}<a class="btn ghost wide" href="#gerir-${s.id}">Gerenciar produtos</a></div>`).join('') || '<p class="mute">Nenhuma loja vinculada.</p>'}
 <div class="box"><h3>Vincular minha loja</h3>${field('ccode', 'Código de acesso', 'text', '', 'autocomplete="off" maxlength="20"')}${btn('redeem', 'Vincular')}</div>
 ${A.admin ? `<h2>Administração da plataforma</h2><div class="box">${field('sname', 'Nome da nova loja')}<label>Bairro<select id="shood">${HOODS.map(h => `<option>${h}</option>`).join('')}</select></label>${btn('store', 'Cadastrar loja')}</div>

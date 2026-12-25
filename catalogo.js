@@ -10,9 +10,9 @@ function vitrine() {
 }
 async function loadCat(r) {
   const id = r.slice(r.indexOf('-') + 1);
-  const [s, p, c] = await Promise.all([sb.from('stores').select('id,name,hood,description,active').eq('id', id).maybeSingle(), sb.from('products').select('*').eq('store_id', id).order('category').order('name'), sb.rpc('can_manage', { s: id })]);
+  const [s, p, c, pm] = await Promise.all([sb.from('stores').select('id,name,hood,description,active,delivery').eq('id', id).maybeSingle(), sb.from('products').select('*').eq('store_id', id).order('category').order('name'), sb.rpc('can_manage', { s: id }), sb.rpc('store_promos', { p_store: id })]);
   if (C.r !== r) return;
-  C.d = { s: s.data, list: p.data || [], can: c.data === true, err: s.error || p.error };
+  C.d = { s: s.data, list: p.data || [], can: c.data === true, promos: pm.data || [], err: s.error || p.error };
   put('cat', catBody());
 }
 function catBody() {
@@ -23,7 +23,7 @@ function catBody() {
   const row = (p, extra) => `<div class="box item">${pic(photo(p), 'thumb')}<div><b>${esc(p.name)}</b><br><small>${esc(p.description)}</small><br><b>${money(p.price_cents)}</b> <small>${p.available ? '' : 'Indisponível'}</small>${extra}</div></div>`;
   if (!C.r.startsWith('gerir-')) {
     const cats = [...new Set(d.list.map(p => p.category))];
-    return head + (d.can ? `<a class="btn wide" href="#gerir-${s.id}">Gerenciar produtos</a>` : '') + (cats.map(c => `<h2>${esc(c)}</h2><div class="grid">${d.list.filter(p => p.category === c).map(p => row(p, '')).join('')}</div>`).join('') || '<div class="empty">Catálogo em atualização.</div>');
+    return head + (d.can ? `<a class="btn wide" href="#gerir-${s.id}">Gerenciar produtos</a>` : '') + (cats.map(c => `<h2>${esc(c)}</h2><div class="grid">${d.list.filter(p => p.category === c).map(p => row(p, qtyBtns(p))).join('')}</div>`).join('') || '<div class="empty">Catálogo em atualização.</div>') + orderForm(d);
   }
   if (!d.can) return head + '<div class="empty">Você não tem permissão para gerenciar esta loja.</div>';
   const e = d.list.find(p => p.id === C.edit) || {};

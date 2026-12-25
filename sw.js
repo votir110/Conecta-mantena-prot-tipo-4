@@ -1,8 +1,8 @@
 // Aumente VERSION a cada publicação.
-const VERSION = 'conecta-v5';
+const VERSION = 'conecta-v6';
 // Só arquivos públicos do app. Pedidos, dados de clientes e APIs nunca entram no cache.
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'styles.css', 'icon-192.png', 'icon-512.png',
-  ...['config', 'data', 'store', 'views', 'admin', 'app', 'conta', 'catalogo', 'promo', 'pwa'].map(n => `${n}.js`)].map(p => new URL(p, self.location).href);
+  ...['config', 'data', 'store', 'views', 'admin', 'app', 'conta', 'catalogo', 'promo', 'pedidos', 'pwa'].map(n => `${n}.js`)].map(p => new URL(p, self.location).href);
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' }))))));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('conecta-') && k !== VERSION).map(k => caches.delete(k)))).then(() => clients.claim())));
 self.addEventListener('message', e => { if (e.data === 'atualizar') skipWaiting(); });
